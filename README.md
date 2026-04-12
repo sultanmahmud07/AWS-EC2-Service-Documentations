@@ -144,5 +144,37 @@ sudo certbot --nginx -d app.domain.com -d dashboard.domain.com -d api.domain.com
 
 ---
 
+## 14. Fix Large File Uploads (413 Request Entity Too Large)
+
+In a production environment (AWS EC2 + Nginx + Node.js), strict default security limits prevent massive file uploads to protect against DDoS attacks. You need to increase the size limit in both your Nginx configuration and your Express application to allow larger uploads (e.g., 100MB).
+
+**Step 1: Tell Nginx to allow larger files (The Gatekeeper)** By default, Nginx rejects any upload larger than 1MB. Open your Nginx configuration file:
+
+```bash
+sudo nano /etc/nginx/sites-available/default
+```
+Step 2: Find the server block that handles your API (api.devshimul.com) and add the client_max_body_size directive:
+
+```bash
+server {
+    listen 80; # (or 443 if you have SSL set up)
+    server_name api.devshimul.com;
+
+    # ADD THIS LINE: Allow uploads up to 100 Megabytes
+    client_max_body_size 100M;
+
+    location / {
+        proxy_pass http://localhost:5000;
+        # ... your other proxy settings ...
+    }
+}
+```
+
+Test and restart Nginx to apply the changes:
+```bash
+sudo nginx -t
+sudo systemctl restart nginx
+```
+---
 ## ✅ Done
 Your full-stack deployment is now production-ready with CI/CD, Nginx routing, and SSL.
